@@ -244,8 +244,8 @@
   const box = document.getElementById("text"), note = document.getElementById("status");
   try { box.value = localStorage.getItem("uoc") || ""; } catch (e) {}
   box.oninput = () => { try { localStorage.setItem("uoc", box.value); } catch (e) {} };
-  // Gửi điều ước về hộp thư riêng của anh (ntfy.sh), thiệp biến mất rồi hiện video
-  const HOP_THU = "https://ntfy.sh/dieuuoc-1fcb0bc909aa0d3d77fa";
+  // Gửi điều ước về email của anh qua Web3Forms, thiệp biến mất rồi hiện video
+  const MA_WEB3FORMS = "86b937f9-2f80-41c8-94df-a32ffca9999d";
   const wish = document.getElementById("wish"), card = document.getElementById("video");
   const film = card.querySelector("video");
   document.getElementById("send").onclick = function () {
@@ -256,8 +256,14 @@
     // mở video ngay trong lần chạm này để điện thoại cho phát có tiếng
     film.muted = false;
     film.play().then(() => { if (card.hidden) { film.pause(); film.currentTime = 0; } }).catch(() => {});
-    fetch(HOP_THU, { method: "POST", body: msg.slice(0, 1000) })
-      .catch(() => {});
+    const data = new FormData();
+    data.append("access_key", MA_WEB3FORMS);
+    data.append("subject", "Điều ước Giáng Sinh của bbi 🎄");
+    data.append("from_name", "Thiệp Noel");
+    data.append("message", msg);
+    fetch("https://api.web3forms.com/submit", { method: "POST", body: data })
+      .then(r => r.json()).then(r => console.log("Web3Forms:", r.success, r.message))
+      .catch(err => console.error("Web3Forms:", err));
     wish.classList.add("out");
     setTimeout(() => {
       wish.hidden = true;
