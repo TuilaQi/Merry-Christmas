@@ -107,8 +107,6 @@
   </section>
   <section id="video" hidden>
     <video src="assets/video.mp4" controls playsinline preload="auto"></video>
-    <p id="sent" role="status"></p>
-    <button id="retry" hidden>Gửi điều ước qua tin nhắn 💌</button>
   </section>
 </main>
 
@@ -244,7 +242,7 @@
   // Gửi điều ước về hộp thư riêng của anh (ntfy.sh), thiệp biến mất rồi hiện video
   const HOP_THU = "https://ntfy.sh/dieuuoc-1fcb0bc909aa0d3d77fa";
   const wish = document.getElementById("wish"), card = document.getElementById("video");
-  const film = card.querySelector("video"), sent = document.getElementById("sent"), retry = document.getElementById("retry");
+  const film = card.querySelector("video");
   document.getElementById("send").onclick = function () {
     const msg = box.value.trim();
     if (!msg) { note.textContent = "Em ghi điều ước trước nha 🥺"; return; }
@@ -253,10 +251,8 @@
     // mở video ngay trong lần chạm này để điện thoại cho phát có tiếng
     film.muted = false;
     film.play().then(() => { if (card.hidden) { film.pause(); film.currentTime = 0; } }).catch(() => {});
-    sent.textContent = "";
     fetch(HOP_THU, { method: "POST", body: msg.slice(0, 1000) })
-      .then(r => { if (!r.ok) throw 0; })
-      .catch(() => { sent.textContent = "Chưa gửi được, em bấm nút dưới gửi cho anh nha"; retry.hidden = false; });
+      .catch(() => {});
     wish.classList.add("out");
     setTimeout(() => {
       wish.hidden = true;
@@ -266,14 +262,6 @@
       film.currentTime = 0;
       film.play().catch(() => {});
     }, 600);
-  };
-  retry.onclick = async () => {
-    const full = "Điều ước Giáng Sinh của em: " + box.value.trim();
-    try {
-      if (navigator.share) { await navigator.share({ text: full }); return; }
-    } catch (e) { if (e.name === "AbortError") return; }
-    try { await navigator.clipboard.writeText(full); sent.textContent = "Đã sao chép, em dán vào Messenger gửi anh nha 💌"; }
-    catch (e) { sent.textContent = full; }
   };
   // đang gõ thì cất ảnh rơi cho đỡ vướng
   box.onfocus = () => sky.classList.add("away");
