@@ -14,7 +14,7 @@
   header { text-align: center; padding: 18vh 0 10vh; }
   header h1 { font-size: 1.6rem; line-height: 1.5; color: #ffe7a3; font-weight: 600; }
   header p { margin-top: 16px; }
-  .row { display: flex; align-items: flex-end; gap: 8px; margin-bottom: 30vh; visibility: hidden; }
+  .row { display: flex; align-items: flex-end; gap: 8px; margin-bottom: 14vh; visibility: hidden; }
   .row.show { visibility: visible; animation: pop .5s cubic-bezier(.3,1.4,.5,1); transform-origin: left bottom; }
   .ava { flex: none; width: 32px; height: 32px; border-radius: 50%; background: #fff; display: grid; place-items: center; }
   .bubble { text-shadow: none; background: #fff; color: #111; padding: 10px 14px; border-radius: 20px 20px 20px 5px; line-height: 1.55; box-shadow: 0 3px 10px rgba(0,0,0,.25); }
@@ -135,16 +135,21 @@
   });
 
   // Tin nhắn hiện lần lượt khi kéo tới: "đang soạn..." rồi mới ra chữ
-  let queue = Promise.resolve();
+  // Lướt nhanh tới đâu thì các tin phía trên cũng hiện đủ, đúng thứ tự
+  let queue = Promise.resolve(), next = 0;
+  const showRow = row => () => new Promise(done => {
+    const b = row.lastChild, text = b.textContent;
+    b.innerHTML = '<div class="dots"><i></i><i></i><i></i></div>';
+    row.classList.add("show");
+    setTimeout(() => {
+      b.textContent = text; b.style.animation = "fade .6s"; setTimeout(done, 600);
+      if (row === rows[rows.length - 1]) setTimeout(() => { document.getElementById("wish").hidden = false; }, 1500);
+    }, 1300);
+  });
   const io = new IntersectionObserver(list => {
     list.filter(e => e.isIntersecting).forEach(e => {
-      io.unobserve(e.target);
-      queue = queue.then(() => new Promise(done => {
-        const row = e.target, b = row.lastChild, text = b.textContent;
-        b.innerHTML = '<div class="dots"><i></i><i></i><i></i></div>';
-        row.classList.add("show");
-        setTimeout(() => { b.textContent = text; b.style.animation = "fade .6s"; setTimeout(done, 600); if (row === rows[rows.length - 1]) setTimeout(() => { document.getElementById("wish").hidden = false; }, 1500); }, 1300);
-      }));
+      const last = rows.indexOf(e.target);
+      while (next <= last) { io.unobserve(rows[next]); queue = queue.then(showRow(rows[next++])); }
     });
   }, { rootMargin: "0px 0px -22% 0px" });
   rows.forEach(r => io.observe(r));
